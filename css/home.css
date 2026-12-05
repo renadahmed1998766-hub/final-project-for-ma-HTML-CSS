@@ -1,0 +1,431 @@
+/* =========================================================
+   home.css  -  loaded on index.html only (after custom.css)
+   Sections, in page order:
+    1. Stats bar
+    2. Red car section
+    3. Service cards (glass)
+    4. Brand strip
+    5. Before / after
+    6. Why us
+    7. Interior pictures
+   Each section uses its own class names, so nothing here
+   fights with style.css.
+   ========================================================= */
+
+
+/* ---------- 1. Stats bar ---------- */
+
+.statbar {
+  background: var(--ink-2);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.statbar__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 34px 24px;
+  border-right: 1px solid var(--line);
+  animation: slide-from-left 1s var(--ease) both;   /* plays once, then stays */
+}
+
+.stat-item:last-child  { border-right: 0; }
+.stat-item:nth-child(2) { animation-delay: .15s; }
+.stat-item:nth-child(3) { animation-delay: .30s; }
+.stat-item:nth-child(4) { animation-delay: .45s; }
+
+.stat-item__ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border: 2px solid var(--red);
+  border-radius: 50%;
+}
+
+.stat-item__ico svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stat-item strong {
+  display: block;
+  font-size: clamp(26px, 2.8vw, 36px);
+  line-height: 1.1;
+  color: #fff;
+}
+
+.stat-item strong::after {
+  content: "+";
+  color: var(--red);
+}
+
+.stat-item span:not(.stat-item__ico) {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+}
+
+@keyframes slide-from-left {
+  from { opacity: 0; transform: translateX(-140px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Browsers that support it: start the slide when the bar scrolls into view */
+@supports (animation-timeline: view()) {
+  .stat-item {
+    animation: slide-from-left linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 80%;
+  }
+}
+
+@media (max-width: 960px) {
+  .statbar__grid { grid-template-columns: repeat(2, 1fr); }
+  .stat-item:nth-child(2) { border-right: 0; }
+  .stat-item:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+}
+
+@media (max-width: 520px) {
+  .stat-item {
+    flex-direction: column;
+    gap: 12px;
+    padding: 26px 12px;
+    text-align: center;
+  }
+}
+
+
+/* ---------- 2. Red car section (photo background) ---------- */
+
+.red-car {
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, .82), rgba(0, 0, 0, .3)),
+    url("../images/red-car-bg.jpg") center / cover no-repeat;
+}
+
+.red-car .about__car::after {
+  display: none;               /* hide the old red line under the car */
+}
+
+.red-car .about__car img {
+  filter: drop-shadow(0 26px 24px rgba(0, 0, 0, .65));
+}
+
+
+/* ---------- 3. Service cards (glass on hover) ----------
+   Normal: photo + number + title.
+   Hover:  a frosted-glass layer covers the whole card and shows
+           the description and a "View Details" button.
+   Leave:  the glass fades out and the card is back to normal.   */
+
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 30px;
+}
+
+.service-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #000;
+}
+
+.service-card__link {
+  display: block;
+  position: relative;
+}
+
+.service-card__img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  transition: transform .8s var(--ease);
+}
+
+.service-card:hover .service-card__img {
+  transform: scale(1.06);
+}
+
+.service-card__num {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  background: var(--red);
+  color: #fff;
+  font-weight: 700;
+  font-size: 17px;
+  border-radius: 8px;
+}
+
+.service-card__title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;                  /* stays above the glass */
+  padding: 60px 24px 24px;
+  font-size: 20px;
+  line-height: 1.3;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .8));
+}
+
+/* the glass layer: hidden until hover / keyboard focus */
+.service-card__glass {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 30px 28px 80px;     /* extra bottom space keeps clear of the title */
+  text-align: center;
+  background: rgba(255, 255, 255, .16);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  opacity: 0;
+  transition: opacity .4s var(--ease);
+}
+
+.service-card:hover .service-card__glass,
+.service-card:focus-within .service-card__glass {
+  opacity: 1;
+}
+
+.service-card__text {
+  font-size: 16px;
+  line-height: 1.7;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .5);
+}
+
+.service-card__btn {
+  padding: 11px 26px;
+  background: var(--red);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 6px;
+}
+
+@media (max-width: 960px) {
+  .service-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .service-grid { grid-template-columns: 1fr; }
+}
+
+
+/* ---------- 4. Brand strip (static) ---------- */
+
+.brand-strip {
+  padding: 34px 0;
+  background: var(--ink-2);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand-strip__list {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 26px 20px;
+  justify-items: center;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.brand-strip__list img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  opacity: .55;
+  transition: opacity .3s;
+}
+
+.brand-strip__list img:hover {
+  opacity: 1;
+}
+
+@media (max-width: 760px) {
+  .brand-strip__list { grid-template-columns: repeat(4, 1fr); }
+  .brand-strip__list img { width: 52px; height: 52px; }
+}
+
+
+/* ---------- 5. Before / after (one still picture) ---------- */
+
+.ba-static {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-top: 3px solid var(--red);
+  border-bottom: 3px solid var(--red);
+}
+
+.ba-static img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ba-static__tag {
+  position: absolute;
+  top: 16px;
+  padding: 6px 16px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  background: rgba(0, 0, 0, .45);
+  border: 1px solid rgba(255, 255, 255, .25);
+  border-radius: 40px;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.ba-static__tag--l { left: 16px; }
+.ba-static__tag--r { right: 16px; }
+
+
+/* ---------- 6. Why us ---------- */
+
+.whyus {
+  background: var(--ink);
+}
+
+.whyus__grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 64px;
+  align-items: center;
+}
+
+.whyus__text > p {
+  max-width: 540px;
+  margin: 18px 0 38px;
+}
+
+.whyus__list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px 28px;
+}
+
+.whyus__ico {
+  display: block;
+  margin-bottom: 14px;
+}
+
+.whyus__ico svg {
+  width: 40px;
+  height: 40px;
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.whyus__list h3 { margin-bottom: 6px; font-size: 18px; }
+.whyus__list p  { font-size: 14.5px; }
+
+.whyus__img {
+  margin: 0;
+  border-top: 3px solid var(--red);
+  border-bottom: 3px solid var(--red);
+}
+
+.whyus__img img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 960px) {
+  .whyus__grid { grid-template-columns: 1fr; gap: 40px; }
+}
+
+@media (max-width: 520px) {
+  .whyus__list { grid-template-columns: 1fr; }
+}
+
+
+/* ---------- 7. Interior pictures ---------- */
+
+.interior {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #000;
+}
+
+.interior__fig {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+}
+
+/* keeps a fixed picture ratio while the <img> fills it */
+.interior__fig::before {
+  content: "";
+  display: block;
+  padding-top: 62%;
+}
+
+.interior__fig img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.glass {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  max-width: 340px;
+  padding: 16px 20px;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, .12);
+  border: 1px solid rgba(255, 255, 255, .24);
+  border-radius: 6px;
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+}
+
+.glass span {
+  display: block;
+  margin-top: 4px;
+  font-size: 13.5px;
+  font-weight: 400;
+  color: #ececf1;
+}
+
+@media (max-width: 760px) {
+  .interior { grid-template-columns: 1fr; }
+}
